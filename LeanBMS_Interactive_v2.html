@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeanBMS Interactive — Guarded Building Automation System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-2: #334155;
+  --surface-3: #475569;
+  --ink: #f8fafc;
+  --ink-muted: #94a3b8;
+  --ink-faint: #64748b;
+  --accent: #fb923c;
+  --accent-dim: #c2410c;
+  --accent-glow: rgba(251,146,60,0.15);
+  --success: #22c55e;
+  --success-dim: #15803d;
+  --danger: #ef4444;
+  --danger-dim: #b91c1c;
+  --info: #3b82f6;
+  --info-dim: #1d4ed8;
+  --warning: #eab308;
+  --line: rgba(148,163,184,0.15);
+  --line-strong: rgba(148,163,184,0.3);
+  --radius: 10px;
+  --shadow: 0 4px 6px -1px rgba(0,0,0,0.3), 0 12px 24px -4px rgba(0,0,0,0.4);
+  --font-display: "Orbitron", sans-serif;
+  --font-body: "Inter", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+  font-size: 15px;
+  min-height: 100vh;
+}
+
+/* Header */
+header {
+  background: linear-gradient(135deg, #020617 0%, #0f172a 50%, #1e293b 100%);
+  padding: 2.5rem 1.5rem 2rem;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+
+header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 15% 85%, rgba(251,146,60,0.08) 0%, transparent 50%),
+    radial-gradient(circle at 85% 15%, rgba(59,130,246,0.06) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.header-grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 4vw, 2.8rem);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(135deg, #fff 0%, #fb923c 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.subtitle {
+  font-size: clamp(0.95rem, 2vw, 1.15rem);
+  font-weight: 300;
+  color: var(--ink-muted);
+  max-width: 55ch;
+  line-height: 1.5;
+}
+
+/* Nav */
+nav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  gap: 0.15rem;
+  overflow-x: auto;
+  padding: 0.4rem 1rem;
+  scrollbar-width: none;
+}
+
+.nav-inner::-webkit-scrollbar { display: none; }
+
+nav a {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  text-decoration: none;
+  padding: 0.45rem 0.7rem;
+  border-radius: 6px;
+  white-space: nowrap;
+  transition: all 0.2s;
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+nav a:hover, nav a:focus-visible, nav a.active {
+  background: var(--surface-2);
+  color: var(--accent);
+  outline: none;
+}
+
+/* Main */
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+section {
+  margin-bottom: 3rem;
+  scroll-margin-top: 3.5rem;
+}
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--line-strong);
+  padding-bottom: 0.6rem;
+}
+
+.section-num {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 3vw, 1.8rem);
+  color: var(--accent);
+  font-weight: 700;
+  line-height: 1;
+}
+
+h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 1.5rem 0 0.6rem;
+}
+
+h4 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin: 1.2rem 0 0.4rem;
+}
+
+p { margin-bottom: 0.8rem; max-width: 68ch; color: var(--ink-muted); }
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+}
+
+.card h4 {
+  font-family: var(--font-display);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+/* Panel */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+  margin: 1rem 0;
+}
+
+.panel-title {
+  font-family: var(--font-display);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Toggle */
+.toggle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1rem 0;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.toggle-label {
+  font-family: var(--font-display);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  transition: color 0.3s;
+}
+
+.toggle-label.active { color: var(--accent); }
+
+.toggle-switch {
+  position: relative;
+  width: 56px;
+  height: 28px;
+  background: var(--surface-2);
+  border-radius: 14px;
+  cursor: pointer;
+  border: 1px solid var(--line-strong);
+  transition: background 0.3s;
+}
+
+.toggle-switch.on { background: var(--accent-dim); }
+
+.toggle-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  background: var(--ink);
+  border-radius: 50%;
+  transition: transform 0.3s;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.toggle-switch.on .toggle-knob { transform: translateX(28px); }
+
+/* VSM Stage */
+.vsm-stage {
+  position: relative;
+  min-height: 420px;
+  background: linear-gradient(180deg, #0b1221 0%, #0f172a 100%);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  padding: 1rem;
+}
+
+.vsm-state {
+  position: absolute;
+  inset: 0;
+  padding: 1.25rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+
+.vsm-state.active {
+  opacity: 1;
+  pointer-events: auto;
+  position: relative;
+}
+
+/* Canvas */
+canvas {
+  width: 100%;
+  height: auto;
+  background: #0b1221;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* Controls */
+.control-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0.75rem 0;
+  align-items: center;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 140px;
+  flex: 1;
+}
+
+.control-group label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+  font-weight: 500;
+}
+
+.control-group input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.control-group .value {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Buttons */
+.btn {
+  font-family: var(--font-display);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.6rem 1.2rem;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn:hover { background: var(--surface-3); color: var(--ink); }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-dim), var(--accent));
+  color: #fff;
+  border-color: transparent;
+}
+
+.btn-primary:hover { filter: brightness(1.15); }
+
+.btn-success {
+  background: linear-gradient(135deg, var(--success-dim), var(--success));
+  color: #fff;
+  border-color: transparent;
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, var(--danger-dim), var(--danger));
+  color: #fff;
+  border-color: transparent;
+}
+
+.btn-group {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0.75rem 0;
+}
+
+/* Gate sandbox */
+.gate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.gate-card {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem;
+  transition: all 0.3s;
+}
+
+.gate-card.pass { border-color: var(--success); background: linear-gradient(135deg, #14532d20 0%, #0f172a 100%); }
+.gate-card.fail { border-color: var(--danger); background: linear-gradient(135deg, #7f1d1d20 0%, #0f172a 100%); }
+.gate-card.pending { border-color: var(--warning); background: linear-gradient(135deg, #713f1220 0%, #0f172a 100%); }
+
+.gate-card h5 {
+  font-family: var(--font-display);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.4rem;
+}
+
+.gate-card.pass h5 { color: var(--success); }
+.gate-card.fail h5 { color: var(--danger); }
+.gate-card.pending h5 { color: var(--warning); }
+
+.gate-card p {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.gate-status {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+
+.gate-status.pass { background: rgba(34,197,94,0.15); color: var(--success); }
+.gate-status.fail { background: rgba(239,68,68,0.15); color: var(--danger); }
+.gate-status.pending { background: rgba(234,179,8,0.15); color: var(--warning); }
+
+/* Metric display */
+.metric-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.metric-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  min-width: 140px;
+  text-align: center;
+  flex: 1;
+}
+
+.metric-box .value {
+  font-family: var(--font-mono);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.metric-box .label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  margin-top: 0.3rem;
+}
+
+.metric-box .delta {
+  font-size: 11px;
+  margin-top: 0.2rem;
+  font-weight: 600;
+}
+
+.metric-box .delta.positive { color: var(--success); }
+.metric-box .delta.negative { color: var(--danger); }
+
+/* Log */
+.log {
+  background: #020617;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.7;
+  max-height: 220px;
+  overflow-y: auto;
+  color: var(--ink-muted);
+}
+
+.log-entry { border-bottom: 1px solid var(--line); padding: 0.2rem 0; }
+.log-entry:last-child { border-bottom: none; }
+.log-time { color: var(--ink-faint); margin-right: 0.5rem; }
+.log-pass { color: var(--success); }
+.log-fail { color: var(--danger); }
+.log-warn { color: var(--warning); }
+.log-info { color: var(--info); }
+
+/* Select, input */
+select, input[type="number"], input[type="text"] {
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 0.45rem 0.6rem;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 13px;
+}
+
+select:focus, input:focus { outline: none; border-color: var(--accent); }
+
+/* Animations */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(251,146,60,0.2); }
+  50% { box-shadow: 0 0 0 8px rgba(251,146,60,0); }
+}
+
+.pulse { animation: pulse-glow 2s infinite; }
+
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .control-row { flex-direction: column; align-items: stretch; }
+  .control-group { min-width: auto; }
+}
+
+@media print {
+  body { background: #fff; color: #000; }
+  nav, .no-print { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-grid">
+    <span class="eyebrow">Interactive Operations Platform</span>
+    <h1>LeanBMS Interactive</h1>
+    <p class="subtitle">Value Stream Mapping, Live C<sub>pk</sub> Simulation, Control-Loop Hunting Detection, and Deterministic Safety Gate Sandbox in a single executable file.</p>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-inner">
+    <a href="#vsm" class="active">VSM Toggle</a>
+    <a href="#cpk">C<sub>pk</sub> Simulator</a>
+    <a href="#hunting">Hunting Lab</a>
+    <a href="#cases">24h Cases</a>
+    <a href="#gate">Safety Gate</a>
+    <a href="#hitl">HITL Queue</a>
+    <a href="#audit">Audit Log</a>
+  </div>
+</nav>
+
+<main>
+
+<!-- ===== VSM TOGGLE ===== -->
+<section id="vsm">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2>Value Stream Map Toggle</h2>
+  </div>
+  <p>Switch between the current-state batch model and the future-state pull + guardrails model. Observe how WIP inventory, lead time, and information flow transform.</p>
+
+  <div class="toggle-wrap">
+    <span class="toggle-label active" id="lbl-current">Current State (Batch)</span>
+    <div class="toggle-switch" id="vsm-toggle" onclick="toggleVSM()">
+      <div class="toggle-knob"></div>
+    </div>
+    <span class="toggle-label" id="lbl-future">Future State (Pull + Guardrails)</span>
+  </div>
+
+  <div class="vsm-stage" id="vsm-stage">
+    <!-- Current State -->
+    <div class="vsm-state active" id="vsm-current">
+      <svg viewBox="0 0 900 380" style="width:100%;height:auto;">
+        <defs>
+          <linearGradient id="batchBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1e293b"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="900" height="380" fill="url(#batchBg)" rx="8"/>
+
+        <!-- Title -->
+        <text x="450" y="30" text-anchor="middle" fill="#fb923c" font-size="14" font-weight="700" font-family="Orbitron,sans-serif">CURRENT STATE — BATCH & QUEUE</text>
+
+        <!-- Timeline -->
+        <line x1="60" y1="320" x2="840" y2="320" stroke="#475569" stroke-width="2"/>
+        <text x="60" y="345" fill="#64748b" font-size="10" font-family="Inter,sans-serif">Utility Input</text>
+        <text x="780" y="345" fill="#64748b" font-size="10" font-family="Inter,sans-serif">Occupant Value</text>
+
+        <!-- Process boxes -->
+        <rect x="60" y="70" width="120" height="55" fill="#1e293b" stroke="#c2410c" stroke-width="2" rx="6"/>
+        <text x="120" y="95" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600" font-family="Inter,sans-serif">Central Plant</text>
+        <text x="120" y="112" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">CT = 2 min | Batch = 5</text>
+
+        <rect x="240" y="70" width="120" height="55" fill="#1e293b" stroke="#c2410c" stroke-width="2" rx="6"/>
+        <text x="300" y="95" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600" font-family="Inter,sans-serif">Distribution</text>
+        <text x="300" y="112" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">CT = 1 min | Batch = 5</text>
+
+        <rect x="420" y="70" width="120" height="55" fill="#1e293b" stroke="#c2410c" stroke-width="2" rx="6"/>
+        <text x="480" y="95" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600" font-family="Inter,sans-serif">AHU / VAV</text>
+        <text x="480" y="112" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">CT = 30 sec | Batch = 5</text>
+
+        <rect x="600" y="70" width="120" height="55" fill="#1e293b" stroke="#c2410c" stroke-width="2" rx="6"/>
+        <text x="660" y="95" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600" font-family="Inter,sans-serif">Zone Control</text>
+        <text x="660" y="112" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">CT = 15 sec | Batch = 5</text>
+
+        <rect x="780" y="70" width="120" height="55" fill="#1e293b" stroke="#22c55e" stroke-width="2" rx="6"/>
+        <text x="840" y="95" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600" font-family="Inter,sans-serif">Occupant</text>
+        <text x="840" y="112" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">Value Realized</text>
+
+        <!-- Arrows -->
+        <polygon points="180,97 195,92 195,102" fill="#c2410c"/>
+        <line x1="180" y1="97" x2="240" y2="97" stroke="#c2410c" stroke-width="2"/>
+        <polygon points="360,97 375,92 375,102" fill="#c2410c"/>
+        <line x1="360" y1="97" x2="420" y2="97" stroke="#c2410c" stroke-width="2"/>
+        <polygon points="540,97 555,92 555,102" fill="#c2410c"/>
+        <line x1="540" y1="97" x2="600" y2="97" stroke="#c2410c" stroke-width="2"/>
+        <polygon points="720,97 735,92 735,102" fill="#c2410c"/>
+        <line x1="720" y1="97" x2="780" y2="97" stroke="#c2410c" stroke-width="2"/>
+
+        <!-- WIP triangles (large) -->
+        <polygon points="210,170 230,210 190,210" fill="#eab308" stroke="#ca8a04" stroke-width="1.5" opacity="0.9"/>
+        <text x="210" y="228" text-anchor="middle" fill="#eab308" font-size="10" font-weight="600" font-family="Inter,sans-serif">WIP: 3 days</text>
+
+        <polygon points="390,170 410,210 370,210" fill="#eab308" stroke="#ca8a04" stroke-width="1.5" opacity="0.9"/>
+        <text x="390" y="228" text-anchor="middle" fill="#eab308" font-size="10" font-weight="600" font-family="Inter,sans-serif">WIP: 1 day</text>
+
+        <polygon points="570,170 590,210 550,210" fill="#eab308" stroke="#ca8a04" stroke-width="1.5" opacity="0.9"/>
+        <text x="570" y="228" text-anchor="middle" fill="#eab308" font-size="10" font-weight="600" font-family="Inter,sans-serif">WIP: 4 hrs</text>
+
+        <polygon points="750,170 770,210 730,210" fill="#eab308" stroke="#ca8a04" stroke-width="1.5" opacity="0.9"/>
+        <text x="750" y="228" text-anchor="middle" fill="#eab308" font-size="10" font-weight="600" font-family="Inter,sans-serif">WIP: 2 hrs</text>
+
+        <!-- Info flow (dashed, slow) -->
+        <line x1="120" y1="260" x2="840" y2="260" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="6,4" opacity="0.5"/>
+        <text x="480" y="280" text-anchor="middle" fill="#3b82f6" font-size="10" font-family="Inter,sans-serif" opacity="0.7">Information Flow: Manual reports, batch uploads, delayed alarm response</text>
+
+        <!-- Metrics -->
+        <rect x="60" y="295" width="100" height="20" fill="#7f1d1d" stroke="#ef4444" stroke-width="1" rx="4" opacity="0.6"/>
+        <text x="110" y="309" text-anchor="middle" fill="#fca5a5" font-size="9" font-family="Inter,sans-serif">Lead: 4d 4h</text>
+        <rect x="240" y="295" width="100" height="20" fill="#7f1d1d" stroke="#ef4444" stroke-width="1" rx="4" opacity="0.6"/>
+        <text x="290" y="309" text-anchor="middle" fill="#fca5a5" font-size="9" font-family="Inter,sans-serif">WIP: 20 units</text>
+        <rect x="420" y="295" width="100" height="20" fill="#7f1d1d" stroke="#ef4444" stroke-width="1" rx="4" opacity="0.6"/>
+        <text x="470" y="309" text-anchor="middle" fill="#fca5a5" font-size="9" font-family="Inter,sans-serif">FPY: 76%</text>
+        <rect x="600" y="295" width="100" height="20" fill="#7f1d1d" stroke="#ef4444" stroke-width="1" rx="4" opacity="0.6"/>
+        <text x="650" y="309" text-anchor="middle" fill="#fca5a5" font-size="9" font-family="Inter,sans-serif">Alarms: 42/day</text>
+      </svg>
+    </div>
+
+    <!-- Future State -->
+    <div class="vsm-state" id="vsm-future">
+      <svg viewBox="0 0 900 380" style="width:100%;height:auto;">
+        <defs>
+          <linearGradient id="pullBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#14532d20"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="900" height="380" fill="url(#pullBg)" rx="8"/>
+
+        <text x="450" y="30" text-anchor="middle" fill="#22c55e" font-size="14" font-weight="700" font-family="Orbitron,sans-serif">FUTURE STATE — PULL + GUARDRAILS</text>
+
+        <line x1="60" y1="320" x2="840" y2="320" stroke="#475569" stroke-width="2"/>
+        <text x="60" y="345" fill="#64748b" font-size="10" font-family="Inter,sans-serif">Utility Input</text>
+        <text x="780" y="345" fill="#64748b" font-size="10" font-family="Inter,sans-serif">Occupant Value</text>
+
+        <!-- Process boxes (smaller, continuous) -->
+        <rect x="60" y="70" width="120" height="55" fill="#1e293b" stroke="#22c55e" stroke-width="2" rx="6"/>
+        <text x="120" y="95" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600" font-family="Inter,sans-serif">Central Plant</text>
+        <text x="120" y="112" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">CT = 2 min | Flow = 1</text>
+
+        <rect x="240" y="70" width="120" height="55" fill="#1e293b" stroke="#22c55e" stroke-width="2" rx="6"/>
+        <text x="300" y="95" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600" font-family="Inter,sans-serif">Distribution</text>
+        <text x="300" y="112" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">CT = 1 min | Flow = 1</text>
+
+        <rect x="420" y="70" width="120" height="55" fill="#1e293b" stroke="#22c55e" stroke-width="2" rx="6"/>
+        <text x="480" y="95" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600" font-family="Inter,sans-serif">AHU / VAV</text>
+        <text x="480" y="112" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">CT = 30 sec | Flow = 1</text>
+
+        <rect x="600" y="70" width="120" height="55" fill="#1e293b" stroke="#22c55e" stroke-width="2" rx="6"/>
+        <text x="660" y="95" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600" font-family="Inter,sans-serif">Zone Control</text>
+        <text x="660" y="112" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">CT = 15 sec | Flow = 1</text>
+
+        <rect x="780" y="70" width="120" height="55" fill="#1e293b" stroke="#22c55e" stroke-width="2" rx="6"/>
+        <text x="840" y="95" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600" font-family="Inter,sans-serif">Occupant</text>
+        <text x="840" y="112" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">Pull Signal Origin</text>
+
+        <!-- Fast arrows -->
+        <polygon points="180,97 200,92 200,102" fill="#22c55e"/>
+        <line x1="180" y1="97" x2="240" y2="97" stroke="#22c55e" stroke-width="3"/>
+        <polygon points="360,97 380,92 380,102" fill="#22c55e"/>
+        <line x1="360" y1="97" x2="420" y2="97" stroke="#22c55e" stroke-width="3"/>
+        <polygon points="540,97 560,92 560,102" fill="#22c55e"/>
+        <line x1="540" y1="97" x2="600" y2="97" stroke="#22c55e" stroke-width="3"/>
+        <polygon points="720,97 740,92 740,102" fill="#22c55e"/>
+        <line x1="720" y1="97" x2="780" y2="97" stroke="#22c55e" stroke-width="3"/>
+
+        <!-- Small/minimal WIP -->
+        <polygon points="210,175 220,195 200,195" fill="#22c55e" stroke="#15803d" stroke-width="1" opacity="0.5"/>
+        <text x="210" y="210" text-anchor="middle" fill="#22c55e" font-size="9" font-family="Inter,sans-serif">Kanban: 1</text>
+
+        <polygon points="390,175 400,195 380,195" fill="#22c55e" stroke="#15803d" stroke-width="1" opacity="0.5"/>
+        <text x="390" y="210" text-anchor="middle" fill="#22c55e" font-size="9" font-family="Inter,sans-serif">Kanban: 1</text>
+
+        <polygon points="570,175 580,195 560,195" fill="#22c55e" stroke="#15803d" stroke-width="1" opacity="0.5"/>
+        <text x="570" y="210" text-anchor="middle" fill="#22c55e" font-size="9" font-family="Inter,sans-serif">Kanban: 1</text>
+
+        <!-- Real-time info flow -->
+        <line x1="120" y1="250" x2="840" y2="250" stroke="#3b82f6" stroke-width="2"/>
+        <polygon points="840,250 830,245 830,255" fill="#3b82f6"/>
+        <rect x="200" y="265" width="80" height="20" fill="#1e3a8a" stroke="#3b82f6" stroke-width="1" rx="4"/>
+        <text x="240" y="279" text-anchor="middle" fill="#93c5fd" font-size="8" font-family="Inter,sans-serif">Pub/Sub</text>
+        <rect x="340" y="265" width="80" height="20" fill="#1e3a8a" stroke="#3b82f6" stroke-width="1" rx="4"/>
+        <text x="380" y="279" text-anchor="middle" fill="#93c5fd" font-size="8" font-family="Inter,sans-serif">SPC / Cpk</text>
+        <rect x="480" y="265" width="80" height="20" fill="#1e3a8a" stroke="#3b82f6" stroke-width="1" rx="4"/>
+        <text x="520" y="279" text-anchor="middle" fill="#93c5fd" font-size="8" font-family="Inter,sans-serif">Safety Gate</text>
+        <rect x="620" y="265" width="80" height="20" fill="#1e3a8a" stroke="#3b82f6" stroke-width="1" rx="4"/>
+        <text x="660" y="279" text-anchor="middle" fill="#93c5fd" font-size="8" font-family="Inter,sans-serif">HITL</text>
+
+        <!-- Pull arrow (occupant back to plant) -->
+        <path d="M 840 140 Q 450 200 120 140" fill="none" stroke="#fb923c" stroke-width="2" stroke-dasharray="4,3"/>
+        <polygon points="120,140 130,135 130,145" fill="#fb923c"/>
+        <text x="480" y="185" text-anchor="middle" fill="#fb923c" font-size="10" font-family="Inter,sans-serif">Occupancy Pull Signal</text>
+
+        <!-- Metrics -->
+        <rect x="60" y="295" width="100" height="20" fill="#14532d" stroke="#22c55e" stroke-width="1" rx="4" opacity="0.8"/>
+        <text x="110" y="309" text-anchor="middle" fill="#86efac" font-size="9" font-family="Inter,sans-serif">Lead: 8 min</text>
+        <rect x="240" y="295" width="100" height="20" fill="#14532d" stroke="#22c55e" stroke-width="1" rx="4" opacity="0.8"/>
+        <text x="290" y="309" text-anchor="middle" fill="#86efac" font-size="9" font-family="Inter,sans-serif">WIP: 4 units</text>
+        <rect x="420" y="295" width="100" height="20" fill="#14532d" stroke="#22c55e" stroke-width="1" rx="4" opacity="0.8"/>
+        <text x="470" y="309" text-anchor="middle" fill="#86efac" font-size="9" font-family="Inter,sans-serif">FPY: 98.2%</text>
+        <rect x="600" y="295" width="100" height="20" fill="#14532d" stroke="#22c55e" stroke-width="1" rx="4" opacity="0.8"/>
+        <text x="650" y="309" text-anchor="middle" fill="#86efac" font-size="9" font-family="Inter,sans-serif">Alarms: 11/day</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="metric-row" id="vsm-metrics">
+    <div class="metric-box">
+      <div class="value" id="metric-lead">4d 4h</div>
+      <div class="label">Lead Time</div>
+      <div class="delta negative" id="delta-lead">-99.8% target</div>
+    </div>
+    <div class="metric-box">
+      <div class="value" id="metric-wip">20</div>
+      <div class="label">WIP Units</div>
+      <div class="delta positive" id="delta-wip">-80% target</div>
+    </div>
+    <div class="metric-box">
+      <div class="value" id="metric-fpy">76.0%</div>
+      <div class="label">First-Pass Yield</div>
+      <div class="delta positive" id="delta-fpy">+22.2% target</div>
+    </div>
+    <div class="metric-box">
+      <div class="value" id="metric-alarms">42</div>
+      <div class="label">Nuisance Alarms / 24h</div>
+      <div class="delta positive" id="delta-alarms">-74% target</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Cpk SIMULATOR ===== -->
+<section id="cpk">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2>Live C<sub>pk</sub> &amp; Process Capability Simulator</h2>
+  </div>
+  <p>Adjust the process parameters in real time. The control chart and histogram update instantly, showing how mean shift and variation affect C<sub>pk</sub>. This mirrors the statistical layer of the LeanBMS safety gate.</p>
+
+  <div class="panel">
+    <div class="panel-title">Process Parameters</div>
+    <div class="control-row">
+      <div class="control-group">
+        <label>Process Mean (&mu;)</label>
+        <input type="range" id="mu" min="60" max="80" value="68" step="0.1">
+        <div class="value" id="mu-val">68.0</div>
+      </div>
+      <div class="control-group">
+        <label>Standard Deviation (&sigma;)</label>
+        <input type="range" id="sigma" min="0.2" max="5" value="1.5" step="0.1">
+        <div class="value" id="sigma-val">1.5</div>
+      </div>
+      <div class="control-group">
+        <label>LSL (Lower Spec)</label>
+        <input type="range" id="lsl" min="60" max="70" value="66" step="0.1">
+        <div class="value" id="lsl-val">66.0</div>
+      </div>
+      <div class="control-group">
+        <label>USL (Upper Spec)</label>
+        <input type="range" id="usl" min="70" max="80" value="70" step="0.1">
+        <div class="value" id="usl-val">70.0</div>
+      </div>
+      <div class="control-group">
+        <label>Target</label>
+        <input type="range" id="target" min="65" max="75" value="68" step="0.1">
+        <div class="value" id="target-val">68.0</div>
+      </div>
+      <div class="control-group">
+        <label>Sample Size</label>
+        <input type="range" id="n" min="30" max="500" value="200" step="10">
+        <div class="value" id="n-val">200</div>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="randomizeProcess()">Randomize</button>
+      <button class="btn" onclick="resetProcess()">Reset</button>
+      <button class="btn" onclick="loadCase('suite')">Load ISO 7 Suite B-104</button>
+      <button class="btn" onclick="loadCase('ahu')">Load AHU-04</button>
+    </div>
+  </div>
+
+  <div class="metric-row">
+    <div class="metric-box">
+      <div class="value" id="cpk-display">0.67</div>
+      <div class="label">C<sub>pk</sub> (Process Capability)</div>
+      <div class="delta" id="cpk-verdict">Below 1.0 — Gate triggers</div>
+    </div>
+    <div class="metric-box">
+      <div class="value" id="cp-display">1.33</div>
+      <div class="label">C<sub>p</sub> (Potential Capability)</div>
+    </div>
+    <div class="metric-box">
+      <div class="value" id="ppm-display">45,000</div>
+      <div class="label">Est. PPM Defective</div>
+    </div>
+    <div class="metric-box">
+      <div class="value" id="sigma-level">2.0</div>
+      <div class="label">Sigma Level</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Control Chart &amp; Histogram</div>
+    <canvas id="cpkCanvas" width="1100" height="420"></canvas>
+  </div>
+</section>
+
+<!-- ===== HUNTING LAB ===== -->
+<section id="hunting">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2>Control-Loop Hunting Detection Lab</h2>
+  </div>
+  <p>Simulate PID loop behavior under different damping, deadband, and setpoint conditions. Detect hunting patterns (oscillation) that the LeanBMS Anti-Hunting Ramp Interlock would block.</p>
+
+  <div class="panel">
+    <div class="panel-title">Loop Parameters</div>
+    <div class="control-row">
+      <div class="control-group">
+        <label>Setpoint (&deg;F)</label>
+        <input type="range" id="sp" min="60" max="75" value="68" step="0.5">
+        <div class="value" id="sp-val">68.0</div>
+      </div>
+      <div class="control-group">
+        <label>Kp (Proportional)</label>
+        <input type="range" id="kp" min="0.1" max="5" value="2.5" step="0.1">
+        <div class="value" id="kp-val">2.5</div>
+      </div>
+      <div class="control-group">
+        <label>Ki (Integral)</label>
+        <input type="range" id="ki" min="0" max="2" value="0.8" step="0.05">
+        <div class="value" id="ki-val">0.80</div>
+      </div>
+      <div class="control-group">
+        <label>Kd (Derivative)</label>
+        <input type="range" id="kd" min="0" max="2" value="0.3" step="0.05">
+        <div class="value" id="kd-val">0.30</div>
+      </div>
+      <div class="control-group">
+        <label>Deadband (&deg;F)</label>
+        <input type="range" id="deadband" min="0" max="2" value="0.5" step="0.1">
+        <div class="value" id="deadband-val">0.5</div>
+      </div>
+      <div class="control-group">
+        <label>Noise (&sigma;)</label>
+        <input type="range" id="noise" min="0" max="1" value="0.2" step="0.05">
+        <div class="value" id="noise-val">0.20</div>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="startHuntingSim()">Start Simulation</button>
+      <button class="btn" onclick="stopHuntingSim()">Pause</button>
+      <button class="btn btn-danger" onclick="triggerHunting()">Inject Hunting</button>
+      <button class="btn btn-success" onclick="applyPokaYoke()">Apply Poka-Yoke</button>
+    </div>
+  </div>
+
+  <div class="metric-row">
+    <div class="metric-box">
+      <div class="value" id="hunting-status">STABLE</div>
+      <div class="label">Loop Status</div>
+    </div>
+    <div class="metric-box">
+      <div class="value" id="reversals">0</div>
+      <div class="label">Reversals (60-sample window)</div>
+    </div>
+    <div class="metric-box">
+      <div class="value" id="osc-period">—</div>
+      <div class="label">Oscillation Period</div>
+    </div>
+    <div class="metric-box">
+      <div class="value" id="gate-action">—</div>
+      <div class="label">Gate Action</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Live PV / SP / Output Trace</div>
+    <canvas id="huntCanvas" width="1100" height="320"></canvas>
+  </div>
+</section>
+
+<!-- ===== 24H CASES ===== -->
+<section id="cases">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <h2>24-Hour Simulated Case Replay</h2>
+  </div>
+  <p>Replay two simulated 24-hour scenarios (synthetic data, not field results). Watch how the safety gate blocks auto-writes, dispatches pull work orders, and how C<sub>pk</sub> recovers from below 1.0 to above 3.0 after the fix.</p>
+
+  <div class="btn-group">
+    <button class="btn btn-primary" onclick="replayCase('suite')">Replay: ISO 7 Suite B-104 &Delta;P</button>
+    <button class="btn btn-primary" onclick="replayCase('ahu')">Replay: AHU-04 Duct Static</button>
+    <button class="btn" onclick="stopReplay()">Stop Replay</button>
+  </div>
+
+  <div class="card-grid" style="margin-top:1rem;">
+    <div class="card">
+      <h4>Case 1: ISO 7 Suite B-104 (Simulated)</h4>
+      <p style="font-size:12px;color:var(--ink-muted);">
+        <strong>Spec:</strong> LSL 0.030 | TGT 0.050 | USL 0.070 in.w.c.<br>
+        <strong>Initial C<sub>pk</sub>:</strong> 0.63 (unacceptable)<br>
+        <strong>Root Cause:</strong> Exhaust damper hysteresis, 9 reversals/hr PID hunting, 4 &Delta;P breaches 10:00–13:00.<br>
+        <strong>Gate Action:</strong> Blocked auto-writes, suppressed 18 cascade alarms, dispatched Pull CMMS WO-4812.<br>
+        <strong>Simulated result:</strong> C<sub>pk</sub> 0.63 &rarr; 3.33 | 0 post-fix breaches.
+      </p>
+    </div>
+    <div class="card">
+      <h4>Case 2: AHU-04 Duct Static (Simulated)</h4>
+      <p style="font-size:12px;color:var(--ink-muted);">
+        <strong>Spec:</strong> LSL 0.80 | TGT 1.20 | USL 1.60 in.w.c.<br>
+        <strong>Initial Issue:</strong> Fixed 1.50 night schedule, over-pressurization, +14.2 kW fan waste, 2 USL breaches.<br>
+        <strong>Gate Action:</strong> HITL-approved Trim &amp; Respond DOE reset, poka-yoke clamp [0.90–1.45].<br>
+        <strong>Simulated result:</strong> C<sub>pk</sub> = 3.75 | -21% supply fan kW.
+      </p>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:1rem;">
+    <div class="panel-title">Case Replay Visualization</div>
+    <canvas id="replayCanvas" width="1100" height="300"></canvas>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Replay Event Log</div>
+    <div class="log" id="replay-log">
+      <div class="log-entry"><span class="log-time">--:--</span> Select a case and click Replay to begin...</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SAFETY GATE ===== -->
+<section id="gate">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <h2>Deterministic Safety Gate Sandbox</h2>
+  </div>
+  <p>Propose a control action and watch the four sequential guardrail checks evaluate it. Any failure blocks the command and optionally dispatches a pull CMMS work order.</p>
+
+  <div class="panel">
+    <div class="panel-title">Proposed Action</div>
+    <div class="control-row">
+      <div class="control-group">
+        <label>Asset</label>
+        <select id="gate-asset" onchange="onGateAssetChange()">
+          <option value="suite">ISO 7 Suite B-104</option>
+          <option value="ahu">AHU-04 Duct Static</option>
+          <option value="chiller">Chiller Plant CH-01</option>
+          <option value="boiler">Boiler B-02</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label>Action Type</label>
+        <select id="gate-action-type">
+          <option value="setpoint">Setpoint Change</option>
+          <option value="override">Manual Override</option>
+          <option value="schedule">Schedule Update</option>
+          <option value="alarm">Alarm Suppress</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label>Proposed Value</label>
+        <input type="number" id="gate-value" value="0.055" step="0.001">
+      </div>
+      <div class="control-group">
+        <label>Zone Classification</label>
+        <select id="gate-zone">
+          <option value="cGMP">cGMP / Regulated</option>
+          <option value="critical">Critical (non-cGMP)</option>
+          <option value="standard">Standard Office</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label>Ramp Rate Limit</label>
+        <input type="number" id="gate-ramp" value="0.002" step="0.001">
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="evaluateGate()">Evaluate Gate</button>
+      <button class="btn" onclick="randomGateAction()">Random Action</button>
+      <button class="btn btn-success" onclick="approveGate()">HITL Approve</button>
+      <button class="btn btn-danger" onclick="rejectGate()">HITL Reject</button>
+    </div>
+  </div>
+
+  <div class="gate-grid" id="gate-results">
+    <div class="gate-card pending" id="gate-1">
+      <h5>Check 1: Environmental Envelope</h5>
+      <p>Verifies proposed value stays within hard ASHRAE / ISO comfort limits.</p>
+      <span class="gate-status pending">PENDING</span>
+    </div>
+    <div class="gate-card pending" id="gate-2">
+      <h5>Check 2: Safety Floor</h5>
+      <p>Blocks commands that would drive the controlled variable below its hard safety floor (containment &Delta;P, freeze protection, or low-limit).</p>
+      <span class="gate-status pending">PENDING</span>
+    </div>
+    <div class="gate-card pending" id="gate-3">
+      <h5>Check 3: Anti-Hunting Ramp Interlock</h5>
+      <p>Clamps setpoint step changes to prevent valve/damper oscillation.</p>
+      <span class="gate-status pending">PENDING</span>
+    </div>
+    <div class="gate-card pending" id="gate-4">
+      <h5>Check 4: HITL E-Signature (21 CFR Part 11-Style)</h5>
+      <p>Required for cGMP zones. Holds command in queue pending verified sign-off.</p>
+      <span class="gate-status pending">PENDING</span>
+    </div>
+  </div>
+
+  <div class="metric-row">
+    <div class="metric-box">
+      <div class="value" id="gate-verdict">—</div>
+      <div class="label">Gate Verdict</div>
+    </div>
+    <div class="metric-box">
+      <div class="value" id="gate-wo">—</div>
+      <div class="label">Work Order Dispatched</div>
+    </div>
+    <div class="metric-box">
+      <div class="value" id="gate-cpk">—</div>
+      <div class="label">C<sub>pk</sub> at Evaluation</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== HITL QUEUE ===== -->
+<section id="hitl">
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <h2>HITL Pending Queue</h2>
+  </div>
+  <p>Actions requiring human-in-the-loop e-signature (21 CFR Part 11-style). Operators and QA must review rationale, C<sub>pk</sub> context, and predicted risk before approval.</p>
+
+  <div class="panel">
+    <div class="panel-title">Pending Actions</div>
+    <div id="hitl-queue">
+      <div class="card" style="margin-bottom:0.5rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+          <div>
+            <strong style="color:var(--accent);font-family:var(--font-display);font-size:11px;">WO-4812</strong>
+            <span style="color:var(--ink-muted);font-size:12px;margin-left:0.5rem;">ISO 7 Suite B-104 — Exhaust Damper Actuator Replacement</span>
+          </div>
+          <div>
+            <span style="font-size:11px;color:var(--danger);font-family:var(--font-mono);">C<sub>pk</sub> 0.63 &rarr; PENDING</span>
+            <button class="btn btn-success" style="margin-left:0.5rem;" onclick="signOff(this,'WO-4812')">E-Sign</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0.5rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+          <div>
+            <strong style="color:var(--accent);font-family:var(--font-display);font-size:11px;">WO-4813</strong>
+            <span style="color:var(--ink-muted);font-size:12px;margin-left:0.5rem;">AHU-04 — Static Pressure Trim &amp; Respond Reset</span>
+          </div>
+          <div>
+            <span style="font-size:11px;color:var(--warning);font-family:var(--font-mono);">C<sub>pk</sub> 3.75 &rarr; PENDING HITL</span>
+            <button class="btn btn-success" style="margin-left:0.5rem;" onclick="signOff(this,'WO-4813')">E-Sign</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== AUDIT LOG ===== -->
+<section id="audit">
+  <div class="section-header">
+    <span class="section-num">07</span>
+    <h2>Audit Log (21 CFR Part 11-Style)</h2>
+  </div>
+  <p>Tamper-evident, hash-chained record of all proposed, evaluated, blocked, approved, and executed actions. Each entry carries the hash of the previous entry, so edits or deletions break the chain. Demo-grade: a production Part 11 system additionally requires authenticated user IDs, e-signature manifestation, and validated storage.</p>
+
+  <div class="panel">
+    <div class="panel-title">Live Audit Trail</div>
+    <div class="log" id="audit-log">
+      <div class="log-entry"><span class="log-time">00:00:00</span> <span class="log-info">SYSTEM</span> LeanBMS Interactive initialized — all guardrails armed</div>
+      <div class="log-entry"><span class="log-time">00:00:00</span> <span class="log-info">SYSTEM</span> HITL queue loaded: WO-4812, WO-4813 pending e-signature</div>
+      <div class="log-entry"><span class="log-time">00:00:00</span> <span class="log-pass">PASS</span> Check 1 (Envelope) armed for Suite B-104: bounds [0.030–0.070 in.w.c.]</div>
+      <div class="log-entry"><span class="log-time">00:00:00</span> <span class="log-pass">PASS</span> Check 2 (Safety Floor) armed for Suite B-104: floor &ge; 0.030 in.w.c.</div>
+      <div class="log-entry"><span class="log-time">00:00:00</span> <span class="log-pass">PASS</span> Check 3 (Ramp) armed: Suite B-104 max step &le; 0.005 in.w.c. / step</div>
+      <div class="log-entry"><span class="log-time">00:00:00</span> <span class="log-warn">PENDING</span> Check 4 (HITL) armed: cGMP zones require e-signature</div>
+    </div>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn" onclick="exportAuditLog()">Export Audit Log (CSV)</button>
+  </div>
+</section>
+
+</main>
+
+<footer style="background:#020617;border-top:1px solid var(--line);padding:2rem 1rem;text-align:center;font-size:12px;color:var(--ink-faint);">
+  <p>LeanBMS Interactive — Statistical &amp; Guarded Building Automation</p>
+  <p style="margin-top:0.3rem;">Value Stream Mapping, C<sub>pk</sub> Simulation, Hunting Detection, and Deterministic Safety Gate in a single executable file.</p>
+</footer>
+
+<script>
+// ===================== UTILITIES =====================
+const $ = id => document.getElementById(id);
+const fmt = (n,d=2) => Number(n).toFixed(d);
+const now = () => new Date().toLocaleTimeString('en-US',{hour12:false});
+
+let lastHash = 'GENESIS';
+function chainHash(str) {
+  let h = 0x811c9dc5; // FNV-1a 32-bit (demo-grade tamper evidence)
+  for (let i=0;i<str.length;i++) { h ^= str.charCodeAt(i); h = Math.imul(h,0x01000193)>>>0; }
+  return h.toString(16).padStart(8,'0');
+}
+function log(msg,type='info') {
+  const colorClass = {pass:'log-pass',fail:'log-fail',warn:'log-warn',info:'log-info'}[type]||'log-info';
+  const ts = now();
+  const hash = chainHash(lastHash+'|'+ts+'|'+type+'|'+msg);
+  const entry = `<div class="log-entry"><span class="log-time">${ts}</span> <span class="${colorClass}">${type.toUpperCase()}</span> ${msg} <span style="color:var(--ink-faint)">#${hash} &larr; ${lastHash}</span></div>`;
+  lastHash = hash;
+  $('audit-log').insertAdjacentHTML('afterbegin', entry);
+}
+
+// ===================== VSM TOGGLE =====================
+let vsmState = 'current';
+function toggleVSM() {
+  const toggle = $('vsm-toggle');
+  const lblCurrent = $('lbl-current');
+  const lblFuture = $('lbl-future');
+  const currentEl = $('vsm-current');
+  const futureEl = $('vsm-future');
+
+  if (vsmState === 'current') {
+    vsmState = 'future';
+    toggle.classList.add('on');
+    lblCurrent.classList.remove('active');
+    lblFuture.classList.add('active');
+    currentEl.classList.remove('active');
+    futureEl.classList.add('active');
+    $('metric-lead').textContent = '8 min';
+    $('metric-wip').textContent = '4';
+    $('metric-fpy').textContent = '98.2%';
+    $('metric-alarms').textContent = '11';
+    $('delta-lead').textContent = '-99.8% projected';
+    $('delta-lead').className = 'delta positive';
+    $('delta-wip').textContent = '-80% projected';
+    $('delta-fpy').textContent = '+22.2% projected';
+    $('delta-alarms').textContent = '-74% projected';
+    log('VSM toggled to FUTURE STATE (Pull + Guardrails)','pass');
+  } else {
+    vsmState = 'current';
+    toggle.classList.remove('on');
+    lblCurrent.classList.add('active');
+    lblFuture.classList.remove('active');
+    currentEl.classList.add('active');
+    futureEl.classList.remove('active');
+    $('metric-lead').textContent = '4d 4h';
+    $('metric-wip').textContent = '20';
+    $('metric-fpy').textContent = '76.0%';
+    $('metric-alarms').textContent = '42';
+    $('delta-lead').textContent = '-99.8% target';
+    $('delta-lead').className = 'delta negative';
+    $('delta-wip').textContent = '-80% target';
+    $('delta-fpy').textContent = '+22.2% target';
+    $('delta-alarms').textContent = '-74% target';
+    log('VSM toggled to CURRENT STATE (Batch & Queue)','warn');
+  }
+}
+
+// ===================== Cpk SIMULATOR =====================
+const cpkCanvas = $('cpkCanvas');
+const cpkCtx = cpkCanvas.getContext('2d');
+
+function randn() {
+  let u=0,v=0;
+  while(u===0) u=Math.random();
+  while(v===0) v=Math.random();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+}
+
+function calcCpk(mu,sigma,lsl,usl) {
+  const cpu = (usl-mu)/(3*sigma);
+  const cpl = (mu-lsl)/(3*sigma);
+  return Math.min(cpu,cpl);
+}
+
+function calcCp(sigma,lsl,usl) {
+  return (usl-lsl)/(6*sigma);
+}
+
+function phi(x) {
+  return 0.5*(1+erf(x/Math.SQRT2));
+}
+
+function erf(x) {
+  const a1=0.254829592,a2=-0.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429,p=0.3275911;
+  const sign=x>=0?1:-1;
+  x=Math.abs(x);
+  const t=1/(1+p*x);
+  return sign*(1-((((a5*t+a4)*t+a3)*t+a2)*t+a1)*t*Math.exp(-x*x));
+}
+
+function ppmDefective(mu,sigma,lsl,usl) {
+  const pu = 1-phi((usl-mu)/sigma);
+  const pl = phi((lsl-mu)/sigma);
+  return Math.round((pu+pl)*1e6);
+}
+
+function drawCpk() {
+  const mu = parseFloat($('mu').value);
+  const sigma = parseFloat($('sigma').value);
+  const lsl = parseFloat($('lsl').value);
+  const usl = parseFloat($('usl').value);
+  const target = parseFloat($('target').value);
+  const n = parseInt($('n').value);
+
+  $('mu-val').textContent = fmt(mu,1);
+  $('sigma-val').textContent = fmt(sigma,1);
+  $('lsl-val').textContent = fmt(lsl,1);
+  $('usl-val').textContent = fmt(usl,1);
+  $('target-val').textContent = fmt(target,1);
+  $('n-val').textContent = n;
+
+  const cpk = calcCpk(mu,sigma,lsl,usl);
+  const cp = calcCp(sigma,lsl,usl);
+  const ppm = ppmDefective(mu,sigma,lsl,usl);
+  const sigmaLevel = cpk*3;
+
+  $('cpk-display').textContent = fmt(cpk,2);
+  $('cp-display').textContent = fmt(cp,2);
+  $('ppm-display').textContent = ppm.toLocaleString();
+  $('sigma-level').textContent = fmt(sigmaLevel,2);
+
+  const verdict = $('cpk-verdict');
+  if (cpk >= 1.33) { verdict.textContent = 'Cpk >= 1.33 — World-class, gate passes'; verdict.className = 'delta positive'; }
+  else if (cpk >= 1.0) { verdict.textContent = 'Cpk 1.0–1.33 — Capable, monitor closely'; verdict.className = 'delta positive'; }
+  else { verdict.textContent = 'Cpk < 1.0 — Unacceptable, gate triggers intervention'; verdict.className = 'delta negative'; }
+
+  const w = cpkCanvas.width, h = cpkCanvas.height;
+  cpkCtx.clearRect(0,0,w,h);
+
+  // Background
+  cpkCtx.fillStyle = '#0b1221';
+  cpkCtx.fillRect(0,0,w,h);
+
+  const margin = {top:30,right:30,bottom:120,left:60};
+  const cw = w - margin.left - margin.right;
+  const ch = h - margin.top - margin.bottom;
+
+  const xMin = Math.min(lsl-2, mu-5*sigma);
+  const xMax = Math.max(usl+2, mu+5*sigma);
+  const xScale = cw/(xMax-xMin);
+  const toX = x => margin.left + (x-xMin)*xScale;
+
+  // Histogram bins
+  const bins = 50;
+  const binWidth = (xMax-xMin)/bins;
+  const counts = new Array(bins).fill(0);
+  for (let i=0;i<n;i++) {
+    const x = mu + randn()*sigma;
+    const b = Math.floor((x-xMin)/binWidth);
+    if (b>=0 && b<bins) counts[b]++;
+  }
+  const maxCount = Math.max(...counts,1);
+  const barMaxH = ch * 0.55;
+
+  // Draw histogram
+  cpkCtx.fillStyle = 'rgba(59,130,246,0.35)';
+  for (let i=0;i<bins;i++) {
+    const bh = (counts[i]/maxCount)*barMaxH;
+    const bx = toX(xMin + i*binWidth);
+    const bw = binWidth*xScale - 1;
+    cpkCtx.fillRect(bx, margin.top + ch - bh, Math.max(bw,1), bh);
+  }
+
+  // Normal curve overlay
+  cpkCtx.strokeStyle = '#fb923c';
+  cpkCtx.lineWidth = 2.5;
+  cpkCtx.beginPath();
+  for (let px=0; px<=cw; px+=2) {
+    const x = xMin + (px/xScale);
+    const y = (1/(sigma*Math.sqrt(2*Math.PI)))*Math.exp(-0.5*Math.pow((x-mu)/sigma,2));
+    const screenY = margin.top + ch - (y/(1/(sigma*Math.sqrt(2*Math.PI))))*barMaxH*0.95;
+    if (px===0) cpkCtx.moveTo(margin.left+px, screenY);
+    else cpkCtx.lineTo(margin.left+px, screenY);
+  }
+  cpkCtx.stroke();
+
+  // Spec lines
+  function drawLine(xVal,color,label,yPos) {
+    const x = toX(xVal);
+    cpkCtx.strokeStyle = color;
+    cpkCtx.lineWidth = 2;
+    cpkCtx.setLineDash([6,4]);
+    cpkCtx.beginPath();
+    cpkCtx.moveTo(x, margin.top);
+    cpkCtx.lineTo(x, margin.top+ch);
+    cpkCtx.stroke();
+    cpkCtx.setLineDash([]);
+    cpkCtx.fillStyle = color;
+    cpkCtx.font = 'bold 12px Inter,sans-serif';
+    cpkCtx.fillText(label, x-15, yPos);
+    cpkCtx.font = '11px Inter,sans-serif';
+    cpkCtx.fillText(fmt(xVal,2), x-15, yPos+14);
+  }
+
+  drawLine(lsl,'#ef4444','LSL',margin.top+ch+18);
+  drawLine(usl,'#ef4444','USL',margin.top+ch+18);
+  drawLine(target,'#22c55e','TARGET',margin.top+ch+50);
+  drawLine(mu,'#fb923c','MEAN',margin.top+ch+50);
+
+  // Control chart (X-bar) below histogram
+  const ccTop = margin.top + ch + 65;
+  const ccH = 80;
+  cpkCtx.strokeStyle = 'rgba(148,163,184,0.3)';
+  cpkCtx.lineWidth = 1;
+  cpkCtx.strokeRect(margin.left, ccTop, cw, ccH);
+
+  const ucl = mu + 3*sigma;
+  const lcl = mu - 3*sigma;
+  const yccScale = ccH/(ucl-lcl);
+  const toYcc = v => ccTop + ccH - (v-lcl)*yccScale;
+
+  // UCL/LCL/CL
+  cpkCtx.setLineDash([4,3]);
+  [{v:ucl,t:'UCL',c:'#ef4444'},{v:mu,t:'CL',c:'#3b82f6'},{v:lcl,t:'LCL',c:'#ef4444'}].forEach(ln=>{
+    const y = toYcc(ln.v);
+    cpkCtx.strokeStyle = ln.c;
+    cpkCtx.beginPath();
+    cpkCtx.moveTo(margin.left,y);
+    cpkCtx.lineTo(margin.left+cw,y);
+    cpkCtx.stroke();
+    cpkCtx.fillStyle = ln.c;
+    cpkCtx.font = '10px JetBrains Mono,monospace';
+    cpkCtx.fillText(ln.t+' '+fmt(ln.v,1), margin.left+cw+4, y+3);
+  });
+  cpkCtx.setLineDash([]);
+
+  // Plot 25 subgroups
+  const subgroupSize = 5;
+  const numSubgroups = 25;
+  const xStep = cw/numSubgroups;
+  cpkCtx.strokeStyle = '#fb923c';
+  cpkCtx.lineWidth = 1.5;
+  cpkCtx.beginPath();
+  for (let i=0;i<numSubgroups;i++) {
+    let sum=0;
+    for (let j=0;j<subgroupSize;j++) sum += mu + randn()*sigma;
+    const xbar = sum/subgroupSize;
+    const x = margin.left + i*xStep + xStep/2;
+    const y = toYcc(xbar);
+    if (i===0) cpkCtx.moveTo(x,y);
+    else cpkCtx.lineTo(x,y);
+    // point
+    cpkCtx.fillStyle = (xbar>ucl||xbar<lcl)?'#ef4444':'#fb923c';
+    cpkCtx.fillRect(x-2,y-2,4,4);
+  }
+  cpkCtx.stroke();
+
+  // Legend
+  cpkCtx.fillStyle = '#94a3b8';
+  cpkCtx.font = '11px Inter,sans-serif';
+  cpkCtx.fillText(`Control Chart: ${numSubgroups} subgroups, n=${subgroupSize} | Cpk=${fmt(cpk,2)} | Cp=${fmt(cp,2)} | PPM=${ppm.toLocaleString()}`, margin.left, h-10);
+}
+
+['mu','sigma','lsl','usl','target','n'].forEach(id=>{
+  $(id).addEventListener('input', drawCpk);
+});
+
+function randomizeProcess() {
+  $('mu').value = 65 + Math.random()*10;
+  $('sigma').value = 0.5 + Math.random()*3;
+  $('lsl').value = 62 + Math.random()*4;
+  $('usl').value = 72 + Math.random()*4;
+  drawCpk();
+  log(`Process randomized: mu=${fmt($('mu').value,1)}, sigma=${fmt($('sigma').value,1)}`,'info');
+}
+
+function resetProcess() {
+  $('mu').value = 68;
+  $('sigma').value = 1.5;
+  $('lsl').value = 66;
+  $('usl').value = 70;
+  $('target').value = 68;
+  $('n').value = 200;
+  drawCpk();
+  log('Process parameters reset to default','info');
+}
+
+function loadCase(type) {
+  if (type==='suite') {
+    $('mu').value = 0.045;
+    $('sigma').value = 0.008;
+    $('lsl').value = 0.030;
+    $('usl').value = 0.070;
+    $('target').value = 0.050;
+    $('n').value = 200;
+    log('Loaded ISO 7 Suite B-104 case: initial Cpk ~0.63','warn');
+  } else {
+    $('mu').value = 1.35;
+    $('sigma').value = 0.12;
+    $('lsl').value = 0.80;
+    $('usl').value = 1.60;
+    $('target').value = 1.20;
+    $('n').value = 200;
+    log('Loaded AHU-04 case: initial over-pressurization, Cpk pre-fix ~0.69','warn');
+  }
+  drawCpk();
+}
+
+// ===================== HUNTING SIMULATOR =====================
+const huntCanvas = $('huntCanvas');
+const huntCtx = huntCanvas.getContext('2d');
+let huntRunning = false;
+let huntAnimId = null;
+let huntData = {pv:[],sp:[],out:[],time:0};
+let huntState = {integral:0,lastErr:0,output:0};
+
+function startHuntingSim() {
+  huntRunning = true;
+  huntData = {pv:[],sp:[],out:[],time:0};
+  huntState = {integral:0,lastErr:0,output:0};
+  log('Hunting simulation started','info');
+  runHuntingLoop();
+}
+
+function stopHuntingSim() {
+  huntRunning = false;
+  if (huntAnimId) cancelAnimationFrame(huntAnimId);
+  log('Hunting simulation paused','warn');
+}
+
+function triggerHunting() {
+  $('kp').value = 4.5;
+  $('ki').value = 1.8;
+  $('kd').value = 0.1;
+  $('deadband').value = 0.1;
+  updateHuntLabels();
+  log('Hunting injected: aggressive Kp/Ki, minimal deadband','fail');
+  if (!huntRunning) startHuntingSim();
+}
+
+function applyPokaYoke() {
+  $('kp').value = 1.2;
+  $('ki').value = 0.3;
+  $('kd').value = 0.4;
+  $('deadband').value = 1.0;
+  updateHuntLabels();
+  log('Poka-yoke applied: conservative tuning + deadband clamp','pass');
+}
+
+function updateHuntLabels() {
+  $('sp-val').textContent = fmt($('sp').value,1);
+  $('kp-val').textContent = fmt($('kp').value,2);
+  $('ki-val').textContent = fmt($('ki').value,2);
+  $('kd-val').textContent = fmt($('kd').value,2);
+  $('deadband-val').textContent = fmt($('deadband').value,1);
+  $('noise-val').textContent = fmt($('noise').value,2);
+}
+
+['sp','kp','ki','kd','deadband','noise'].forEach(id=>{
+  $(id).addEventListener('input', updateHuntLabels);
+});
+
+function runHuntingLoop() {
+  if (!huntRunning) return;
+
+  const sp = parseFloat($('sp').value);
+  const kp = parseFloat($('kp').value);
+  const ki = parseFloat($('ki').value);
+  const kd = parseFloat($('kd').value);
+  const deadband = parseFloat($('deadband').value);
+  const noise = parseFloat($('noise').value);
+
+  // Simple first-order plant + PID
+  const dt = 0.1;
+  const pv = huntData.pv.length>0 ? huntData.pv[huntData.pv.length-1] : sp;
+  const err = sp - pv;
+
+  if (Math.abs(err) > deadband/2) {
+    huntState.integral += err*dt;
+  }
+  const rawDerivative = (err - huntState.lastErr)/dt;
+  huntState.deriv = 0.8*(huntState.deriv||0) + 0.2*rawDerivative; // low-pass: noise guard
+  huntState.output = kp*err + ki*huntState.integral + kd*huntState.deriv;
+  huntState.output = Math.max(0, Math.min(100, huntState.output));
+  huntState.lastErr = err;
+
+  // Plant response (first-order lag + noise)
+  const tau = 2.0;
+  const newPv = pv + (dt/tau)*(huntState.output - 10 - (pv-65)*2) + randn()*noise;
+
+  huntData.pv.push(newPv);
+  huntData.sp.push(sp);
+  huntData.out.push(huntState.output);
+  huntData.time += dt;
+
+  if (huntData.pv.length > 600) {
+    huntData.pv.shift();
+    huntData.sp.shift();
+    huntData.out.shift();
+  }
+
+  detectHunting();
+  drawHunting();
+  huntAnimId = requestAnimationFrame(runHuntingLoop);
+}
+
+function detectHunting() {
+  const pv = huntData.pv;
+  if (pv.length < 60) return;
+
+  const raw = pv.slice(-60);
+  // Sensor-noise guard, two layers: (1) 5-sample moving-average smoothing,
+  // (2) amplitude-qualified reversals — a direction change only counts after
+  // the smoothed PV has moved >= 0.25 degF from the last extremum. Noise
+  // alone cannot trigger a hunting verdict.
+  const recent = raw.map((_, i) => {
+    const w = raw.slice(Math.max(0, i-4), i+1);
+    return w.reduce((a,b)=>a+b,0) / w.length;
+  });
+  const AMP = 0.25;
+  let reversals = 0;
+  let dir = 0; // 1 = rising from a trough, -1 = falling from a peak, 0 = not yet established
+  let extremum = recent[0];
+  let hi = recent[0], lo = recent[0];
+  for (let i=1;i<recent.length;i++) {
+    const v = recent[i];
+    if (dir === 0) {
+      hi = Math.max(hi, v); lo = Math.min(lo, v);
+      if (v - lo >= AMP) { dir = 1; extremum = v; }
+      else if (hi - v >= AMP) { dir = -1; extremum = v; }
+    } else if (dir === 1) {
+      if (v > extremum) extremum = v;
+      else if (extremum - v >= AMP) { reversals++; dir = -1; extremum = v; }
+    } else {
+      if (v < extremum) extremum = v;
+      else if (v - extremum >= AMP) { reversals++; dir = 1; extremum = v; }
+    }
+  }
+
+  const revPerHour = reversals; // per 60-sample window (label states this)
+  $('reversals').textContent = revPerHour;
+
+  const status = $('hunting-status');
+  const gate = $('gate-action');
+
+  if (revPerHour >= 6) {
+    status.textContent = 'HUNTING DETECTED';
+    status.style.color = 'var(--danger)';
+    gate.textContent = 'BLOCKED — Anti-Hunting Interlock';
+    gate.style.color = 'var(--danger)';
+    if (Math.random() < 0.01) log(`Hunting detected: ${revPerHour} qualified reversals/window — Gate Check 3 triggered`,'fail');
+  } else if (revPerHour >= 3) {
+    status.textContent = 'MARGINAL';
+    status.style.color = 'var(--warning)';
+    gate.textContent = 'WARNING — Monitor closely';
+    gate.style.color = 'var(--warning)';
+  } else {
+    status.textContent = 'STABLE';
+    status.style.color = 'var(--success)';
+    gate.textContent = 'PASS — No interlock';
+    gate.style.color = 'var(--success)';
+  }
+
+  // Estimate oscillation period
+  if (reversals >= 3) {
+    $('osc-period').textContent = fmt(120/reversals,0) + ' samples';
+  } else {
+    $('osc-period').textContent = '—';
+  }
+}
+
+function drawHunting() {
+  const w = huntCanvas.width, h = huntCanvas.height;
+  huntCtx.fillStyle = '#0b1221';
+  huntCtx.fillRect(0,0,w,h);
+
+  const m = {t:25,r:30,b:40,l:60};
+  const cw = w-m.l-m.r;
+  const ch = h-m.t-m.b;
+
+  const pv = huntData.pv;
+  const sp = huntData.sp;
+  const out = huntData.out;
+  if (pv.length < 2) return;
+
+  const all = [...pv,...sp];
+  const minV = Math.min(...all)-1;
+  const maxV = Math.max(...all)+1;
+  const yScale = ch/(maxV-minV);
+  const toY = v => m.t + ch - (v-minV)*yScale;
+
+  // Grid
+  huntCtx.strokeStyle = 'rgba(148,163,184,0.1)';
+  huntCtx.lineWidth = 1;
+  for (let i=0;i<=4;i++) {
+    const y = m.t + (ch/4)*i;
+    huntCtx.beginPath();
+    huntCtx.moveTo(m.l,y);
+    huntCtx.lineTo(m.l+cw,y);
+    huntCtx.stroke();
+  }
+
+  // SP line
+  huntCtx.strokeStyle = '#22c55e';
+  huntCtx.lineWidth = 2;
+  huntCtx.setLineDash([6,4]);
+  huntCtx.beginPath();
+  for (let i=0;i<sp.length;i++) {
+    const x = m.l + (i/(sp.length-1))*cw;
+    const y = toY(sp[i]);
+    if (i===0) huntCtx.moveTo(x,y);
+    else huntCtx.lineTo(x,y);
+  }
+  huntCtx.stroke();
+  huntCtx.setLineDash([]);
+
+  // PV line
+  huntCtx.strokeStyle = '#fb923c';
+  huntCtx.lineWidth = 1.5;
+  huntCtx.beginPath();
+  for (let i=0;i<pv.length;i++) {
+    const x = m.l + (i/(pv.length-1))*cw;
+    const y = toY(pv[i]);
+    if (i===0) huntCtx.moveTo(x,y);
+    else huntCtx.lineTo(x,y);
+  }
+  huntCtx.stroke();
+
+  // Output (scaled to right)
+  const minO = 0, maxO = 100;
+  const yScaleO = ch/(maxO-minO);
+  const toYO = v => m.t + ch - v*yScaleO;
+  huntCtx.strokeStyle = 'rgba(59,130,246,0.5)';
+  huntCtx.lineWidth = 1;
+  huntCtx.beginPath();
+  for (let i=0;i<out.length;i++) {
+    const x = m.l + (i/(out.length-1))*cw;
+    const y = toYO(out[i]);
+    if (i===0) huntCtx.moveTo(x,y);
+    else huntCtx.lineTo(x,y);
+  }
+  huntCtx.stroke();
+
+  // Legend
+  huntCtx.font = '11px Inter,sans-serif';
+  huntCtx.fillStyle = '#fb923c'; huntCtx.fillText('PV (Process Variable)', m.l+10, m.t-8);
+  huntCtx.fillStyle = '#22c55e'; huntCtx.fillText('SP (Setpoint)', m.l+180, m.t-8);
+  huntCtx.fillStyle = 'rgba(59,130,246,0.8)'; huntCtx.fillText('OUT (Controller Output)', m.l+320, m.t-8);
+}
+
+// ===================== CASE REPLAY =====================
+const replayCanvas = $('replayCanvas');
+const replayCtx = replayCanvas.getContext('2d');
+let replayAnimId = null;
+let replayData = [];
+let replayIndex = 0;
+
+function replayCase(type) {
+  stopReplay();
+  replayIndex = 0;
+  $('replay-log').innerHTML = '';
+
+  if (type === 'suite') {
+    // Generate 24h of deltaP data: starts bad, gets fixed at hour 14
+    replayData = [];
+    for (let h=0;h<24;h++) {
+      for (let m=0;m<60;m+=5) {
+        const t = h + m/60;
+        let val, cpk, event='';
+        if (t < 10) {
+          val = 0.035 + randn()*0.012;
+          cpk = 0.4 + randn()*0.15;
+        } else if (t < 13) {
+          val = 0.032 + randn()*0.015;
+          cpk = 0.3 + randn()*0.1;
+        } else if (t < 14) {
+          val = 0.045 + randn()*0.008;
+          cpk = 0.6 + randn()*0.1;
+          event = 'GATE BLOCK — WO-4812 dispatched';
+        } else {
+          val = 0.050 + randn()*0.004;
+          cpk = 3.2 + randn()*0.15;
+          event = 'FIX VERIFIED — Cpk > 3.0';
+        }
+        replayData.push({t,val,cpk:Math.max(0.1,cpk),event});
+      }
+    }
+    log('Started replay: ISO 7 Suite B-104 24-hour field validation','info');
+  } else {
+    replayData = [];
+    for (let h=0;h<24;h++) {
+      for (let m=0;m<60;m+=5) {
+        const t = h + m/60;
+        let val, cpk, event='';
+        if (t < 2) {
+          val = 1.55 + randn()*0.05;
+          cpk = 0.5 + randn()*0.1;
+        } else if (t < 4) {
+          val = 1.58 + randn()*0.04;
+          cpk = 0.4 + randn()*0.1;
+          event = 'USL BREACH — Gate clamp triggered';
+        } else if (t < 6) {
+          val = 1.35 + randn()*0.08;
+          cpk = 0.7 + randn()*0.1;
+        } else {
+          val = 1.20 + randn()*0.03;
+          cpk = 3.6 + randn()*0.15;
+          event = 'DOE RESET — Poka-yoke clamp active';
+        }
+        replayData.push({t,val,cpk:Math.max(0.1,cpk),event});
+      }
+    }
+    log('Started replay: AHU-04 24-hour field validation','info');
+  }
+  runReplay();
+}
+
+function runReplay() {
+  if (replayIndex >= replayData.length) {
+    log('Replay complete','pass');
+    return;
+  }
+
+  // Advance by 3 frames per tick for speed
+  const frame = replayData[replayIndex];
+  drawReplay();
+
+  if (frame.event) {
+    const type = frame.event.includes('BREACH')||frame.event.includes('BLOCK')?'fail':(frame.event.includes('VERIFIED')||frame.event.includes('RESET')?'pass':'info');
+    $('replay-log').insertAdjacentHTML('afterbegin',`<div class="log-entry"><span class="log-time">${Math.floor(frame.t)}:${String(Math.round((frame.t%1)*60)).padStart(2,'0')}</span> <span class="log-${type}">${frame.event}</span></div>`);
+  }
+
+  replayIndex += 2;
+  replayAnimId = setTimeout(runReplay, 80);
+}
+
+function stopReplay() {
+  if (replayAnimId) clearTimeout(replayAnimId);
+}
+
+function drawReplay() {
+  const w = replayCanvas.width, h = replayCanvas.height;
+  replayCtx.fillStyle = '#0b1221';
+  replayCtx.fillRect(0,0,w,h);
+
+  const m = {t:25,r:30,b:50,l:70};
+  const cw = w-m.l-m.r;
+  const ch = h-m.t-m.b;
+
+  const data = replayData.slice(0, replayIndex);
+  if (data.length < 2) return;
+
+  // Value trace
+  const vals = data.map(d=>d.val);
+  const minV = Math.min(...vals)*0.95;
+  const maxV = Math.max(...vals)*1.05;
+  const yScale = ch/(maxV-minV);
+  const toY = v => m.t + ch - (v-minV)*yScale;
+
+  replayCtx.strokeStyle = '#fb923c';
+  replayCtx.lineWidth = 2;
+  replayCtx.beginPath();
+  for (let i=0;i<data.length;i++) {
+    const x = m.l + (data[i].t/24)*cw;
+    const y = toY(data[i].val);
+    if (i===0) replayCtx.moveTo(x,y);
+    else replayCtx.lineTo(x,y);
+  }
+  replayCtx.stroke();
+
+  // Cpk trace (secondary, smaller, at bottom)
+  const cpks = data.map(d=>d.cpk);
+  const minC = 0;
+  const maxC = 4;
+  const yScaleC = ch/(maxC-minC);
+  const toYC = v => m.t + ch - (v-minC)*yScaleC;
+
+  replayCtx.strokeStyle = 'rgba(59,130,246,0.6)';
+  replayCtx.lineWidth = 1.5;
+  replayCtx.beginPath();
+  for (let i=0;i<data.length;i++) {
+    const x = m.l + (data[i].t/24)*cw;
+    const y = toYC(Math.min(data[i].cpk,4));
+    if (i===0) replayCtx.moveTo(x,y);
+    else replayCtx.lineTo(x,y);
+  }
+  replayCtx.stroke();
+
+  // Threshold line at Cpk=1.0
+  replayCtx.strokeStyle = '#ef4444';
+  replayCtx.setLineDash([4,3]);
+  replayCtx.lineWidth = 1;
+  replayCtx.beginPath();
+  const y1 = toYC(1.0);
+  replayCtx.moveTo(m.l,y1);
+  replayCtx.lineTo(m.l+cw,y1);
+  replayCtx.stroke();
+  replayCtx.setLineDash([]);
+  replayCtx.fillStyle = '#ef4444';
+  replayCtx.font = '10px JetBrains Mono,monospace';
+  replayCtx.fillText('Cpk=1.0', m.l+cw+4, y1+3);
+
+  // Axes
+  replayCtx.strokeStyle = 'rgba(148,163,184,0.3)';
+  replayCtx.lineWidth = 1;
+  replayCtx.beginPath();
+  replayCtx.moveTo(m.l,m.t);
+  replayCtx.lineTo(m.l,m.t+ch);
+  replayCtx.lineTo(m.l+cw,m.t+ch);
+  replayCtx.stroke();
+
+  replayCtx.fillStyle = '#94a3b8';
+  replayCtx.font = '10px Inter,sans-serif';
+  for (let i=0;i<=24;i+=4) {
+    const x = m.l + (i/24)*cw;
+    replayCtx.fillText(i+'h', x-6, m.t+ch+18);
+  }
+
+  replayCtx.fillStyle = '#fb923c';
+  replayCtx.fillText('Value (orange)', m.l+10, m.t-8);
+  replayCtx.fillStyle = 'rgba(59,130,246,0.8)';
+  replayCtx.fillText('Cpk (blue)', m.l+140, m.t-8);
+}
+
+// ===================== SAFETY GATE =====================
+const ASSETS = {
+  suite:   { name:'ISO 7 Suite B-104',   envMin:0.030, envMax:0.070, pressureFloor:0.030, rampMax:0.005, cGMP:true,  unit:'in.w.c.', mu:0.045, sigma:0.008, lsl:0.030, usl:0.070, defVal:0.055, defRamp:0.002 },
+  ahu:     { name:'AHU-04 Duct Static',  envMin:0.80,  envMax:1.60,  pressureFloor:0.80,  rampMax:0.1,   cGMP:false, unit:'in.w.c.', mu:1.35,  sigma:0.12,  lsl:0.80,  usl:1.60,  defVal:1.20,  defRamp:0.05 },
+  chiller: { name:'Chiller Plant CH-01', envMin:38,    envMax:46,    pressureFloor:38,    rampMax:2.0,   cGMP:false, unit:'°F',      mu:42,    sigma:1.2,   lsl:38,    usl:46,    defVal:42,    defRamp:1.0 },
+  boiler:  { name:'Boiler B-02',         envMin:160,   envMax:200,   pressureFloor:160,   rampMax:5.0,   cGMP:false, unit:'°F',      mu:180,   sigma:6,     lsl:160,   usl:200,   defVal:180,   defRamp:2.0 }
+};
+let woCounter = 4814;
+let lastGate = null; // {c1,c2,c3,needsHITL} from the most recent evaluation
+
+function evaluateGate() {
+  const assetKey = $('gate-asset').value;
+  const asset = ASSETS[assetKey];
+  const val = parseFloat($('gate-value').value);
+  const zone = $('gate-zone').value;
+  const ramp = parseFloat($('gate-ramp').value);
+  const action = $('gate-action-type').value;
+
+  // Reset cards
+  [1,2,3,4].forEach(i=>{
+    const card = $('gate-'+i);
+    card.className = 'gate-card pending';
+    card.querySelector('.gate-status').textContent = 'PENDING';
+    card.querySelector('.gate-status').className = 'gate-status pending';
+  });
+
+  log(`Gate evaluation started: ${asset.name} | action=${action} | proposed=${val} ${asset.unit}`,'info');
+
+  // Check 1: Environmental Envelope
+  setTimeout(()=>{
+    const pass = val >= asset.envMin && val <= asset.envMax;
+    const card = $('gate-1');
+    card.className = pass ? 'gate-card pass' : 'gate-card fail';
+    card.querySelector('.gate-status').textContent = pass ? 'PASS' : 'FAIL';
+    card.querySelector('.gate-status').className = pass ? 'gate-status pass' : 'gate-status fail';
+    log(`Check 1 (Envelope): ${pass?'PASS':'FAIL'} — ${val} ${asset.unit} vs [${asset.envMin},${asset.envMax}]`, pass?'pass':'fail');
+  }, 300);
+
+  // Check 2: Pressure Cascade Floor
+  setTimeout(()=>{
+    const pass = val >= asset.pressureFloor;
+    const card = $('gate-2');
+    card.className = pass ? 'gate-card pass' : 'gate-card fail';
+    card.querySelector('.gate-status').textContent = pass ? 'PASS' : 'FAIL';
+    card.querySelector('.gate-status').className = pass ? 'gate-status pass' : 'gate-status fail';
+    log(`Check 2 (Safety Floor): ${pass?'PASS':'FAIL'} — ${val} >= ${asset.pressureFloor} ${asset.unit}`, pass?'pass':'fail');
+  }, 600);
+
+  // Check 3: Anti-Hunting Ramp
+  setTimeout(()=>{
+    const pass = ramp <= asset.rampMax;
+    const card = $('gate-3');
+    card.className = pass ? 'gate-card pass' : 'gate-card fail';
+    card.querySelector('.gate-status').textContent = pass ? 'PASS' : 'FAIL';
+    card.querySelector('.gate-status').className = pass ? 'gate-status pass' : 'gate-status fail';
+    log(`Check 3 (Ramp Interlock): ${pass?'PASS':'FAIL'} — ${ramp} <= ${asset.rampMax} ${asset.unit}/step`, pass?'pass':'fail');
+  }, 900);
+
+  // Check 4: HITL
+  setTimeout(()=>{
+    const needsHITL = zone === 'cGMP';
+    const card = $('gate-4');
+    if (needsHITL) {
+      card.className = 'gate-card pending';
+      card.querySelector('.gate-status').textContent = 'PENDING SIGNATURE';
+      card.querySelector('.gate-status').className = 'gate-status pending';
+      log('Check 4 (HITL): PENDING — cGMP zone requires e-signature (Part 11-style)','warn');
+    } else {
+      card.className = 'gate-card pass';
+      card.querySelector('.gate-status').textContent = 'PASS (Not Required)';
+      card.querySelector('.gate-status').className = 'gate-status pass';
+      log('Check 4 (HITL): PASS — e-signature not required for non-cGMP zone','pass');
+    }
+
+    // Final verdict — computed from values, not DOM state
+    const c1 = val >= asset.envMin && val <= asset.envMax;
+    const c2 = val >= asset.pressureFloor;
+    const c3 = ramp <= asset.rampMax;
+    const c4 = !needsHITL; // if HITL needed, final verdict waits
+    lastGate = {c1, c2, c3, needsHITL};
+
+    const verdict = $('gate-verdict');
+    const wo = $('gate-wo');
+    const cpkBox = $('gate-cpk');
+
+    cpkBox.textContent = fmt(calcCpk(asset.mu,asset.sigma,asset.lsl,asset.usl),2);
+
+    if (c1 && c2 && c3 && c4) {
+      verdict.textContent = 'EXECUTE';
+      verdict.style.color = 'var(--success)';
+      wo.textContent = 'None';
+      log('Gate verdict: EXECUTE — all checks passed','pass');
+    } else if (!c1 || !c2 || !c3) {
+      verdict.textContent = 'BLOCKED';
+      verdict.style.color = 'var(--danger)';
+      wo.textContent = 'WO-' + (woCounter++);
+      log('Gate verdict: BLOCKED — pull CMMS work order dispatched','fail');
+    } else {
+      verdict.textContent = 'PENDING HITL';
+      verdict.style.color = 'var(--warning)';
+      wo.textContent = 'Awaiting sign-off';
+    }
+  }, 1200);
+}
+
+function onGateAssetChange() {
+  const asset = ASSETS[$('gate-asset').value];
+  $('gate-value').value = asset.defVal;
+  $('gate-ramp').value = asset.defRamp;
+  lastGate = null;
+}
+
+function randomGateAction() {
+  const assets = Object.keys(ASSETS);
+  $('gate-asset').value = assets[Math.floor(Math.random()*assets.length)];
+  const asset = ASSETS[$('gate-asset').value];
+  const range = asset.envMax - asset.envMin;
+  $('gate-value').value = fmt(asset.envMin + Math.random()*range*1.2 - range*0.1, 3);
+  $('gate-zone').value = Math.random()>0.5?'cGMP':'standard';
+  $('gate-ramp').value = fmt(Math.random()*asset.rampMax*1.5,3);
+  log('Random action generated for gate sandbox','info');
+}
+
+function approveGate() {
+  if (!lastGate) {
+    log('HITL approve ignored — no gate evaluation on record','warn');
+    return;
+  }
+  if (!lastGate.c1 || !lastGate.c2 || !lastGate.c3) {
+    // Fail-closed: an e-signature can never override a failed interlock.
+    log('HITL approve REFUSED — e-signature cannot override a failed interlock (Checks 1-3). Verdict remains BLOCKED.','fail');
+    $('gate-verdict').textContent = 'BLOCKED (Interlock)';
+    $('gate-verdict').style.color = 'var(--danger)';
+    return;
+  }
+  $('gate-4').className = 'gate-card pass';
+  $('gate-4').querySelector('.gate-status').textContent = 'SIGNED — QA Approved';
+  $('gate-4').querySelector('.gate-status').className = 'gate-status pass';
+  $('gate-verdict').textContent = 'EXECUTE (Post-HITL)';
+  $('gate-verdict').style.color = 'var(--success)';
+  log('HITL e-signature applied: QA approved action (Part 11-style, demo)','pass');
+}
+
+function rejectGate() {
+  $('gate-4').className = 'gate-card fail';
+  $('gate-4').querySelector('.gate-status').textContent = 'REJECTED — QA Denied';
+  $('gate-4').querySelector('.gate-status').className = 'gate-status fail';
+  $('gate-verdict').textContent = 'BLOCKED (HITL Rejected)';
+  $('gate-verdict').style.color = 'var(--danger)';
+  $('gate-wo').textContent = 'WO-' + (woCounter++);
+  log('HITL e-signature rejected: QA denied action, work order dispatched','fail');
+}
+
+// ===================== HITL QUEUE =====================
+function signOff(btn,wo) {
+  btn.textContent = 'SIGNED';
+  btn.disabled = true;
+  btn.className = 'btn';
+  log(`${wo} e-signed by QA Operator (Part 11-style e-signature, demo)`,'pass');
+}
+
+// ===================== AUDIT LOG =====================
+function exportAuditLog() {
+  const entries = Array.from($('audit-log').children).map(e=>e.textContent).join('\n');
+  const blob = new Blob([entries],{type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'LeanBMS_AuditLog_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+  log('Audit log exported to CSV','info');
+}
+
+function clearAuditLog() {
+  // Deliberately refused: audit entries are hash-chained and cannot be deleted.
+  log('Audit log clear REFUSED — entries are hash-chained and cannot be deleted','fail');
+}
+
+// ===================== NAV ACTIVE STATE =====================
+document.querySelectorAll('nav a').forEach(link=>{
+  link.addEventListener('click',function(){
+    document.querySelectorAll('nav a').forEach(l=>l.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// ===================== INIT =====================
+drawCpk();
+updateHuntLabels();
+log('LeanBMS Interactive fully loaded — all simulators armed','pass');
+</script>
+
+</body>
+</html>
